@@ -1,7 +1,7 @@
 // Edit these and reinstall (tools/install.sh) to change location or defaults.
 window.TV_HOME_CONFIG = {
   // Weather location. Find coordinates at https://open-meteo.com/en/docs (search a city).
-  location: { name: 'Porto', latitude: 41.1496, longitude: -8.611 },
+  location: { name: 'Bruxelles', latitude: 50.8503, longitude: 4.3517 },
   locale: 'en-GB',
   weatherRefreshMinutes: 15,
   // Tiles pinned first, in this order. List installed app IDs with:
