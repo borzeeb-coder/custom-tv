@@ -23,7 +23,7 @@ Commands time out after 45 seconds, and each output stream is capped at 1 MiB. D
 
 - [Level 1](1-install.md) done, with TV Home installed.
 - Python 3.12. Other recent versions are probably fine but haven't been tested.
-- A .NET SDK that can build `net6.0` projects ([download](https://dotnet.microsoft.com/download)).
+- A .NET SDK that can target `netcoreapp3.1` ([download](https://dotnet.microsoft.com/download)).
 
 ## Step 1: build the helpers
 
@@ -65,7 +65,7 @@ The archive is for diagnosis and careful recovery. **Never copy the snapshots ov
 tools/home-routing.py
 ```
 
-This should print `home=com.samsung.tv.csfs`. If it prints anything else, stop. The helper only switches between `com.samsung.tv.csfs` and `TvHomeLnch.Home`, and it refuses to overwrite an assignment it doesn't expect.
+This prints the current Samsung launcher: `com.samsung.tv.csfs`, or `WykOS4t4F0.cmsWebApp` on firmware that uses the CMS home app. `--set custom` only replaces a known stock launcher and refuses an unknown assignment.
 
 ## Step 5: switch to TV Home
 
@@ -78,10 +78,10 @@ Then open another app and press **Home** on the remote. TV Home should appear.
 ## Switch back to Samsung's Home
 
 ```bash
-tools/home-routing.py --set stock
+tools/home-routing.py --set stock --stock WykOS4t4F0.cmsWebApp
 ```
 
-Always do this **before** uninstalling TV Home.
+Use the value printed in step 4 as `--stock`; the default is `com.samsung.tv.csfs`. Always do this **before** uninstalling TV Home.
 
 ## What the routing helper does
 

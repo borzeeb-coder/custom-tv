@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the .NET helpers that run on the TV (only needed for docs/2-set-as-home.md and extras).
-# Requires a .NET SDK that can target net6.0 (`dotnet --list-sdks`).
+# Requires a .NET SDK that can target netcoreapp3.1 (`dotnet --list-sdks`).
 set -euo pipefail
 
 TOOLS="$(cd "$(dirname "$0")" && pwd)"

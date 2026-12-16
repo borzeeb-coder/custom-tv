@@ -6,9 +6,11 @@ internal static class HomeRouting
     private const string Operation = "http://tizen.org/appcontrol/operation/main";
     private const string Library = "/usr/lib/libcapi-appfw-app-operation-tv.so.0";
     private const string Stock = "com.samsung.tv.csfs";
+    private const string CmsStock = "WykOS4t4F0.cmsWebApp";
     private const string Custom = "TvHomeLnch.Home";
 
-    private static bool Known(string app) { return app == Stock || app == Custom; }
+    private static bool KnownTarget(string app) { return app == Stock || app == CmsStock || app == Custom; }
+    private static bool KnownStock(string app) { return app == Stock || app == CmsStock; }
 
     private static string Current()
     {
@@ -25,15 +27,23 @@ internal static class HomeRouting
         try
         {
             if (args.Length != 0 &&
-                (args.Length != 3 || args[0] != "set" || !Known(args[1]) || !Known(args[2])))
-                throw new ArgumentException("Usage: HomeRouting [set <expected-current> <target>]; only stock and TV Home are allowed.");
+                (args.Length != 3 || args[0] != "set" || !KnownTarget(args[2]) ||
+                 (args[1] != "auto" && !KnownTarget(args[1]))))
+                throw new ArgumentException("Usage: HomeRouting [set <expected-current|auto> <target>]; only known launchers and TV Home are allowed.");
             // The active TV owner's preferences live under UID 5001, not UID 0.
             if (setgroups(UIntPtr.Zero, IntPtr.Zero) != 0 || setgid(100) != 0 || setuid(5001) != 0)
                 throw new InvalidOperationException("Cannot switch to the TV owner.");
             string before = Current();
             Console.WriteLine("uid=" + getuid() + " home=" + before);
             if (args.Length == 0) return 0;
-            if (before != args[1])
+            string expected = args[1];
+            if (expected == "auto")
+            {
+                if (!KnownStock(before))
+                    throw new InvalidOperationException("Refusing to overwrite unknown Home assignment " + before);
+                expected = before;
+            }
+            if (before != expected)
                 throw new InvalidOperationException("Home changed since the backup; refusing to overwrite " + before);
             if (before == args[2]) return 0;
             try

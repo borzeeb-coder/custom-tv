@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read Home routing, or switch between the backed-up stock and custom launcher."""
+"""Read Home routing, or switch to TV Home / back to the detected stock launcher."""
 import argparse
 import asyncio
 import json
@@ -14,13 +14,16 @@ sys.path.insert(0, str(TOOLS / "vendor/samsung-tv-root"))
 from samsung_tv_root.archive_root import probe
 from samsung_tv_root.sdb import SdbClient, find_sdb
 
-APPS = {"stock": "com.samsung.tv.csfs", "custom": "TvHomeLnch.Home"}
+STOCK_APPS = ("com.samsung.tv.csfs", "WykOS4t4F0.cmsWebApp")
+CUSTOM = "TvHomeLnch.Home"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tv", default=os.environ.get("TV_IP"), help="TV IP address (default: $TV_IP)")
-    parser.add_argument("--set", choices=APPS, dest="target")
+    parser.add_argument("--set", choices=("stock", "custom"), dest="target")
+    parser.add_argument("--stock", default=STOCK_APPS[0], choices=STOCK_APPS,
+                        help="Stock launcher to restore with --set stock (default: %(default)s)")
     args = parser.parse_args()
     if not args.tv:
         parser.error("pass --tv <ip> or set TV_IP")
@@ -41,8 +44,10 @@ def main():
             client.push(path, remote / path.name)
         command = "set -eu; chmod 755 " + str(remote) + "; /usr/bin/dotnet " + str(remote / "HomeRouting.dll")
         if args.target:
-            expected = APPS["stock" if args.target == "custom" else "custom"]
-            command += " set " + shlex.quote(expected) + " " + shlex.quote(APPS[args.target])
+            if args.target == "custom":
+                command += " set auto " + shlex.quote(CUSTOM)
+            else:
+                command += " set " + shlex.quote(CUSTOM) + " " + shlex.quote(args.stock)
         report = asyncio.run(probe(args.tv, commands=(command,)))
         print(json.dumps(report, indent=2))
         return int(
