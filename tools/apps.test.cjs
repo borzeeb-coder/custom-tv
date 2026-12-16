@@ -112,3 +112,32 @@ test('source lookup and switch errors leave Home visible', async () => {
 test('app inventory errors propagate', async () => {
   await assert.rejects(tv({ listError: { message: 'access denied' } }).api.list(), /access denied/);
 });
+
+test('automatic inputs only appear when connected and can switch source', async () => {
+  const calls = [];
+  const device = {
+    application: {
+      getCurrentApplication: () => ({ appInfo: { id: 'TvHomeLnch.Home' }, hide: () => calls.push('hide') }),
+      getAppsInfo: ok => ok([]),
+      launch: (id, ok) => { calls.push(id); ok(); }
+    },
+    systeminfo: {
+      getPropertyValue: (key, ok) => {
+        assert.equal(key, 'VIDEOSOURCE');
+        ok({ connected: [{ type: 'HDMI', number: 2 }] });
+      }
+    },
+    tvwindow: {
+      setSource: (source, ok) => { calls.push({ ...source }); ok(); }
+    }
+  };
+  const context = vm.createContext({ tizen: device, window: {
+    tizen: device, TV_HOME_CONFIG: { homeApps: HOME_APPS, autoInputs: true }
+  } });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'apps.js'), 'utf8'), context);
+  const api = context.window.TVApps;
+  const tiles = await api.list();
+  assert.deepEqual(Array.from(tiles, tile => tile.id), ['input.hdmi2']);
+  await api.launch('input.hdmi2');
+  assert.deepEqual(calls, [{ type: 'HDMI', number: 2 }, 'hide']);
+});

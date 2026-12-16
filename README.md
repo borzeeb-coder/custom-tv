@@ -8,6 +8,9 @@ A calm, custom Home screen for Samsung Tizen TVs. It's a small web app with a cl
 - **Seven bundled landscapes** for clear, overcast, rain, snow and night, plus warmer dawn and dusk tones
 - **Optional rain and snow effects**, and an ambient mode with just the clock
 - **App row** with installed apps in your chosen order, plus tiles that switch straight to an HDMI input
+- **Quick-launch dock** at the bottom, with connected HDMI inputs discovered automatically
+- **Live system dashboard** with IP, network, session time and app count, plus a full System panel
+- **Optional neon theme** with drifting glows and soft scanlines
 - **Remote-first navigation** that also works with the Samsung pointer and a desktop mouse
 - **English and European Portuguese**, °C/°F, and a 12/24-hour clock, all changeable in Settings
 - **No accounts and no tracking.** The only network request is the weather forecast.
@@ -33,7 +36,7 @@ Pick how far you want to go. Each level builds on the previous one.
 Open `index.html` in Chrome. The desktop preview shows sample app tiles and live weather for the location in `js/config.js`. Two URL options help when checking a design:
 
 - `index.html?scenery=night` (also `dawn`, `day`, `dusk`)
-- `index.html?open=forecast` (also `settings`, `ambient`)
+- `index.html?open=forecast` (also `settings`, `system`, `ambient`)
 
 Use the arrow keys, Enter and Esc to move around as you would with the remote.
 
@@ -43,8 +46,8 @@ Everything you're likely to change is in [`js/config.js`](js/config.js):
 
 - your weather location
 - which apps come first, and in what order
-- HDMI input tiles
-- the default language, units and clock
+- the quick-launch dock and automatic HDMI input discovery
+- the default language, units, clock and neon theme
 
 Reinstall with `tools/install.sh` after editing. The landscapes are AI-generated, and [docs/landscapes.md](docs/landscapes.md) has the prompts if you want your own.
 

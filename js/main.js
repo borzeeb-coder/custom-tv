@@ -3,6 +3,7 @@
 
   var CFG = window.TV_HOME_CONFIG, I = window.TVIcons, W = window.TVWeather;
   var homeIds = CFG.homeApps.map(function (a) { return a.id; });
+  var dockIds = (CFG.dockApps || []).map(function (a) { return a.id; });
   var $ = function (id) { return document.getElementById(id); };
   var SETTINGS_KEY = 'tvhome.settings.v1';
 
@@ -13,7 +14,8 @@
   var weatherError = null, lastAttempt = 0;
   var allApps = [], shownApps = [];
   var precip = window.TVSky.Precip($('precip'), $('flash'));
-  var scope = $('home'), focused = null, homeFocus = null, rowOffset = 0, skyKey = '';
+  var scope = $('home'), focused = null, homeFocus = null, rowOffset = 0, dockOffset = 0, skyKey = '';
+  var lastDashboard = null;
   var BRAND = { netflix: '#000000', youtube: '#ffffff', prime: '#0f79f3', amazon: '#0f79f3', disney: '#0b2a43',
     apple: '#1c1c1e', hbo: '#002be7', max: '#002be7', hulu: '#0b0c0f', peacock: '#1c1c1c', spotify: '#121212',
     twitch: '#6441a5', plex: '#1f1f1f', jellyfin: '#0b0f1d' };
@@ -44,6 +46,7 @@
   }
   function temp(c) { return Math.round(settings.unit === 'F' ? c * 9 / 5 + 32 : c) + '°'; }
   function wind(k) { return settings.unit === 'F' ? Math.round(k * 0.621) + ' mph' : Math.round(k) + ' km/h'; }
+  function weatherLabel() { return weather ? temp(weather.current.temp) + ' · ' + CFG.location.name : ''; }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   var dateFmt = new Intl.DateTimeFormat(settings.language, { weekday: 'long', day: 'numeric', month: 'long' });
   var dayFmt = new Intl.DateTimeFormat(settings.language, { weekday: 'short' });
@@ -225,6 +228,65 @@
     grid.style.transform = 'translateX(' + (-rowOffset) + 'px)';
   }
 
+  function renderDock() {
+    var row = $('dockRow'), hidden = settings.hidden || [];
+    var byId = {};
+    allApps.forEach(function (a) { byId[a.id] = a; });
+    var items = dockIds.map(function (id) {
+      var pinned = (CFG.dockApps || []).filter(function (a) { return a.id === id; })[0] || { id: id };
+      var app = byId[id] || (pinned.source ? pinned : null);
+      if (!app) return null;
+      if (hidden.indexOf(id) >= 0 && !pinned.source) return null;
+      return {
+        id: id,
+        name: app.name || pinned.name || id,
+        icon: app.icon || pinned.icon || '',
+        source: app.source || pinned.source || null
+      };
+    }).filter(function (a) { return !!a; });
+    row.innerHTML = '';
+    if (!items.length) {
+      row.innerHTML = '<div class="dock-empty">' + esc(tr('No quick apps yet.')) + '</div>';
+      dockOffset = 0;
+      return;
+    }
+    items.forEach(function (a, i) {
+      var item = document.createElement('button');
+      item.className = 'dock-item focusable';
+      item.dataset.app = a.id;
+      item.dataset.idx = i;
+      item.innerHTML = '<span class="dock-copy"><span class="dock-name">' + esc(a.name) + '</span>' +
+        '<span class="dock-kind">' + esc(a.source ? tr('HDMI') : tr('App')) + '</span></span>';
+      if (a.icon) {
+        var img = new Image();
+        img.alt = '';
+        img.onerror = function () { img.remove(); };
+        img.src = a.icon;
+        item.insertBefore(img, item.firstChild);
+      } else {
+        var mark = document.createElement('span');
+        mark.className = 'dock-mark';
+        mark.innerHTML = a.source ? I.ui.wifi : I.ui.grid;
+        item.insertBefore(mark, item.firstChild);
+      }
+      row.appendChild(item);
+    });
+    scrollDock(null);
+  }
+
+  function scrollDock(idx) {
+    var row = $('dockRow'), items = row.querySelectorAll('.dock-item');
+    var width = row.parentNode.clientWidth, last = items[items.length - 1];
+    var max = last ? Math.max(0, last.offsetLeft + last.offsetWidth - width) : 0;
+    dockOffset = Math.min(dockOffset, max);
+    var item = idx !== null && items[idx];
+    if (item) {
+      if (item.offsetLeft < dockOffset) dockOffset = item.offsetLeft;
+      else if (item.offsetLeft + item.offsetWidth > dockOffset + width) dockOffset = item.offsetLeft + item.offsetWidth - width;
+    }
+    row.style.transform = 'translateX(' + (-dockOffset) + 'px)';
+  }
+
   function loadApps() {
     return window.TVApps.list().then(function (list) {
       var prevId = focused && focused.dataset.app;
@@ -233,6 +295,7 @@
         settings.hidden = list.filter(function (a) { return homeIds.indexOf(a.id) < 0; }).map(function (a) { return a.id; });
       }
       renderGrid();
+      renderDock();
       if (scope === $('home')) {
         var again = prevId && document.querySelector('.tile[data-app="' + CSS.escape(prevId) + '"]');
         if (again || !focused || !document.contains(focused)) focusEl(again || firstTile() || document.querySelector('#home .focusable'));
@@ -249,10 +312,25 @@
     if (!due || Date.now() - lastAttempt < backoff) return;
     lastAttempt = Date.now();
     W.fetch(CFG.location).then(function (w) {
-      weather = w; weatherError = null; renderAll();
+      weather = w; weatherError = null; renderAll(); renderDashboard();
     }).catch(function (e) {
       weatherError = e; renderWeather();
     });
+  }
+
+  function renderDashboard() {
+    if (!window.TVDashboard) return;
+    window.TVDashboard.collect(function (info) {
+      lastDashboard = info;
+      window.TVDashboard.render($('dash'), info, weatherLabel(), allApps.length, tr);
+      if (!$('system').hidden) renderSystem();
+    });
+  }
+
+  function renderSystem() {
+    if (!window.TVDashboard) return;
+    if (!lastDashboard) { renderDashboard(); return; }
+    $('sysGrid').innerHTML = window.TVDashboard.details(lastDashboard, weatherLabel(), allApps.length, tr);
   }
 
   // ---------- overlays ----------
@@ -286,7 +364,8 @@
     { key: 'unit', label: 'Temperature', values: [['C', 'Celsius'], ['F', 'Fahrenheit']] },
     { key: 'clock', label: 'Clock', values: [['24', '24-hour'], ['12', '12-hour']] },
     { key: 'scenery', label: 'Scenery', values: [['auto', 'Time & weather'], ['night', 'Night'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk']] },
-    { key: 'effects', label: 'Rain & snow effects', values: [[true, 'On'], [false, 'Off']] }
+    { key: 'effects', label: 'Rain & snow effects', values: [[true, 'On'], [false, 'Off']] },
+    { key: 'neon', label: 'Neon glow', values: [[true, 'On'], [false, 'Off']] }
   ];
   function prefValue(p) {
     var v = p.values.filter(function (x) { return x[0] === settings[p.key]; })[0];
@@ -318,6 +397,7 @@
     homeFocus = focused;
     var el = $(id);
     if (id === 'forecast') renderForecast();
+    if (id === 'system') renderSystem();
     if (id === 'settings') renderSettings();
     if (id === 'ambient') { renderAmbient(new Date()); document.body.classList.add('ambient-on'); }
     else document.body.classList.add('overlay-on');
@@ -344,6 +424,7 @@
     focused = el;
     el.classList.add('focused');
     if (el.classList.contains('tile')) scrollGrid(+el.dataset.idx);
+    else if (el.classList.contains('dock-item')) scrollDock(+el.dataset.idx);
     if (el.parentNode && el.parentNode.id === 'appList') {
       var list = el.parentNode, top = el.offsetTop, inset = 8;
       if (top - inset < list.scrollTop) list.scrollTop = Math.max(0, top - inset);
@@ -355,6 +436,11 @@
     if (focused.classList.contains('tile') && (dir === 'left' || dir === 'right')) {
       var tiles = $('grid').querySelectorAll('.tile'), count = tiles.length;
       if (count) focusEl(tiles[(+focused.dataset.idx + (dir === 'right' ? 1 : -1) + count) % count]);
+      return;
+    }
+    if (focused.classList.contains('dock-item') && (dir === 'left' || dir === 'right')) {
+      var dockItems = $('dockRow').querySelectorAll('.dock-item'), dockCount = dockItems.length;
+      if (dockCount) focusEl(dockItems[(+focused.dataset.idx + (dir === 'right' ? 1 : -1) + dockCount) % dockCount]);
       return;
     }
     var a = focused.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
@@ -394,7 +480,9 @@
       } else {
         el.querySelector('b').textContent = prefValue(p);
       }
+      if (p.key === 'neon') applyNeon();
       renderAll();
+      renderDashboard();
     } else if (d.toggle) {
       var h = settings.hidden, k = h.indexOf(d.toggle);
       if (k >= 0) h.splice(k, 1); else h.push(d.toggle);
@@ -459,6 +547,10 @@
     st.style.top = Math.max(0, (window.innerHeight - 1080 * s) / 2) + 'px';
   }
 
+  function applyNeon() {
+    document.body.classList.toggle('neon-on', settings.neon !== false);
+  }
+
   function applyLanguage() {
     L.setLanguage(settings.language);
     L.apply(document);
@@ -472,6 +564,7 @@
 
   function init() {
     applyLanguage();
+    applyNeon();
     Array.prototype.forEach.call(document.querySelectorAll('[data-icon]'), function (el) { el.innerHTML = I.ui[el.dataset.icon]; });
     $('place').textContent = CFG.location.name;
     if (!window.TVApps.isTizen) document.body.classList.add('preview');
@@ -481,13 +574,15 @@
     if (q && q.get('scenery')) settings.scenery = q.get('scenery');
     renderAll();
     loadApps();
+    renderDashboard();
     refreshWeather(false);
     if (q && q.get('open')) setTimeout(function () { openOverlay(q.get('open')); }, 300);
     setInterval(function () { renderClock(new Date()); renderSky(new Date()); }, 5000);
     setInterval(function () { refreshWeather(false); renderWeather(); }, 60e3);
+    setInterval(function () { renderDashboard(); }, 30e3);
     document.addEventListener('visibilitychange', function () {
       precip.pause(document.hidden);
-      if (!document.hidden) { renderAll(); refreshWeather(false); loadApps(); }
+      if (!document.hidden) { renderAll(); refreshWeather(false); loadApps(); renderDashboard(); }
     });
   }
 

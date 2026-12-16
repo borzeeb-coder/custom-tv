@@ -20,7 +20,11 @@
     drop: ui('<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>'),
     sunrise: ui('<path d="M12 3v5M8.5 6.5 12 3l3.5 3.5M4 18h16M6.3 14.5a6 6 0 0 1 11.4 0M2 21h20"/>'),
     sunset: ui('<path d="M12 8V3M8.5 4.5 12 8l3.5-3.5M4 18h16M6.3 14.5a6 6 0 0 1 11.4 0M2 21h20"/>'),
-    wind: ui('<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/>')
+    wind: ui('<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/>'),
+    wifi: ui('<path d="M2.5 8.5a15 15 0 0 1 19 0M5.5 12a10 10 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/>'),
+    chip: ui('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/>'),
+    grid: ui('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    bolt: ui('<path d="M13.5 2 5 13.5h6L10.5 22 19 10.5h-6z"/>')
   };
 
   var SUN = '#FFD45C', MOON = '#E9EDF7', CLOUD = '#FFFFFF', CLOUD_DIM = '#C9D2E3', RAIN = '#7CC4FF';

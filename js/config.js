@@ -13,6 +13,19 @@ window.TV_HOME_CONFIG = {
     // { id: 'input.hdmi1', name: 'Game console', icon: 'css/app-icons/hdmi.svg', source: { type: 'HDMI', number: 1 } },
     // { id: 'input.hdmi2', name: 'HDMI 2', icon: 'css/app-icons/hdmi.svg', source: { type: 'HDMI', number: 2 } }
   ],
+  // Discover HDMI inputs from the TV and add them automatically.
+  autoInputs: true,
+  // Quick-launch dock at the very bottom. Unknown ids fall back to the name/icon below.
+  // Source tiles only appear when that input is actually connected.
+  dockApps: [
+    { id: '111299001912', name: 'YouTube' },
+    { id: '3201907018807', name: 'Netflix' },
+    { id: '3201910019365', name: 'Prime Video' },
+    { id: '3201901017640', name: 'Disney+' },
+    { id: 'input.hdmi1', name: 'HDMI 1', icon: 'css/app-icons/hdmi.svg', source: { type: 'HDMI', number: 1 } },
+    { id: 'input.hdmi2', name: 'HDMI 2', icon: 'css/app-icons/hdmi.svg', source: { type: 'HDMI', number: 2 } },
+    { id: '3202010022079', name: 'Browser' }
+  ],
   // Apps whose id or name contains one of these come first, in this order.
   favoriteOrder: [
     'netflix', 'youtube', 'prime', 'amazon', 'apple', 'disney', 'hbo', 'max',
@@ -20,5 +33,5 @@ window.TV_HOME_CONFIG = {
   ],
   // language: 'en-GB' or 'pt-PT'. hidden: [] shows every installed app on first run;
   // null hides everything not listed in homeApps. Viewers can change all of these in Settings.
-  defaults: { language: 'en-GB', unit: 'C', clock: '24', scenery: 'auto', effects: true, hidden: [] }
+  defaults: { language: 'en-GB', unit: 'C', clock: '24', scenery: 'auto', effects: true, neon: true, hidden: [] }
 };

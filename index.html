@@ -17,6 +17,7 @@
     <canvas id="precip" width="1920" height="1080"></canvas>
     <div class="flash" id="flash"></div>
     <div class="scrim" id="scrim"></div>
+    <div class="neon-glow" aria-hidden="true"></div>
 
     <main id="home" class="scope">
       <header class="topbar">
@@ -26,11 +27,14 @@
           <button class="icon-btn focusable" data-action="forecast" data-icon="forecast" data-i18n-label="Forecast" aria-label="Previsão meteorológica"></button>
           <button class="icon-btn focusable" data-action="ambient" data-icon="image" data-i18n-label="Ambient mode" aria-label="Modo ambiente"></button>
           <button class="icon-btn focusable" data-action="settings" data-icon="sliders" data-i18n-label="Settings" aria-label="Definições"></button>
+          <button class="icon-btn focusable" data-action="system" data-icon="chip" data-i18n-label="System" aria-label="Sistema"></button>
         </nav>
         <div class="place" id="place"></div>
         <div class="divider"></div>
         <div class="clock" id="clock"></div>
       </header>
+
+      <button class="dash focusable" id="dash" data-action="system" aria-label="System"></button>
 
       <section class="hero">
         <div class="greeting">
@@ -56,6 +60,11 @@
       <section class="apps">
         <div class="grid-viewport"><div class="grid" id="grid"></div></div>
       </section>
+
+      <section class="dock" id="dock">
+        <div class="dock-title" data-i18n="Quick launch">Quick launch</div>
+        <div class="dock-viewport"><div class="dock-row" id="dockRow"></div></div>
+      </section>
     </main>
 
     <section id="forecast" class="overlay scope" hidden>
@@ -69,6 +78,19 @@
         </div>
         <div class="fc-days" id="fcDays"></div>
         <div class="fc-facts" id="fcFacts"></div>
+      </div>
+    </section>
+
+    <section id="system" class="overlay scope" hidden>
+      <div class="panel system-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow" data-i18n="TV Home">TV Home</div>
+            <h3 data-i18n="System">System</h3>
+          </div>
+          <button class="pill-btn focusable" data-action="close" data-i18n="Close">Fechar</button>
+        </div>
+        <div class="sys-grid" id="sysGrid"></div>
       </div>
     </section>
 
@@ -108,6 +130,7 @@
   <script src="js/sky.js"></script>
   <script src="js/landscape.js"></script>
   <script src="js/apps.js"></script>
+  <script src="js/dashboard.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
