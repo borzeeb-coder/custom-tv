@@ -84,6 +84,7 @@
     "CPU": "CPU",
     "Session": "Sessão",
     "Tizen": "Tizen",
+    "Build": "Compilação",
     "Model": "Modelo",
     "Not available": "Indisponível",
     "No quick apps yet.": "Ainda não há aplicações rápidas.",

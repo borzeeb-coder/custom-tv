@@ -1,5 +1,6 @@
 // Edit these and reinstall (tools/install.sh) to change location or defaults.
 window.TV_HOME_CONFIG = {
+  version: '1.1.0',
   // Weather location. Find coordinates at https://open-meteo.com/en/docs (search a city).
   location: { name: 'Aye', latitude: 50.22471, longitude: 5.30064 },
   locale: 'en-GB',

@@ -66,6 +66,7 @@
     rows.push([I.ui.bolt, tr('Session'), info.session]);
     rows.push([I.ui.chip, tr('Tizen'), info.tizen]);
     rows.push([I.ui.grid, tr('Apps on Home'), String(count)]);
+    rows.push([I.ui.chip, tr('Build'), (window.TV_HOME_CONFIG && window.TV_HOME_CONFIG.version) || '']);
     if (weatherText) rows.push([I.ui.forecast, tr('Weather'), weatherText]);
     el.innerHTML = rows.map(function (r) { return chip(r[0], r[1], r[2]); }).join('');
   }
